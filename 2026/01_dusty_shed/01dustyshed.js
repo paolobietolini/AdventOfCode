@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 
-// --- Part One ---
 const data = fs.readFileSync('./input.txt', 'utf8');
 const counts = new Map();
 
