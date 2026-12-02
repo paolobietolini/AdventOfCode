@@ -70,5 +70,5 @@ function partTwo(input) {
 
   return answer;
 }
-console.log(partOne(input))
-console.log(partTwo(input))
+console.log(partOne(input));
+console.log(partTwo(input));
