@@ -72,5 +72,3 @@ int main(void) {
   free(nums);
   return EXIT_SUCCESS;
 }
-
-// gcc 01dustyshed.c -Wall -Werror -fsanitize=address,undefined && ./a.out
