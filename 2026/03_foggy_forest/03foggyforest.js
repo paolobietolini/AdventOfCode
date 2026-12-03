@@ -7,7 +7,7 @@ const isTree = (r, c) => R[r]?.[c] === '#';
 const trees = [];
 for (let i = 0; i < H; i++)
   for (let j = 0; j < R[i].length; j++)
-    if (R[i][j] === '#') trees.push([i, j]);
+    if (isTree(i, j)) trees.push([i, j]);
 
 let part1 = 0, part2 = 0;
 
