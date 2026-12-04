@@ -1,3 +1,2 @@
-fetch.js
+*.out
 *.txt
-.env
