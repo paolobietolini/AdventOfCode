@@ -47,7 +47,7 @@ const reachable = (buttons, { maxPresses = Infinity, limit = Infinity }) => {
 
 
 const sum = set => set.values().reduce((s, v) => s + v, 0n);
-const p1 = reachable(input, { maxPresses: 3 });
+const p1 = sum(reachable(input, { maxPresses: 3 }));
 const p2 = sum(reachable(input, { limit: 9999 }));
 
-console.log(sum(p1), p2);
+console.log(p1, p2);
