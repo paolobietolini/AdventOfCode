@@ -11,11 +11,9 @@ function hasLeadingZeros(d, n) {
 }
 
 function computeMd5(input) {
-  const digest = createHash('md5')
+  return createHash('md5')
     .update(input)
     .digest();
-
-  return digest;
 }
 
 function findLowest(key, nzeros, start) {
@@ -26,7 +24,7 @@ function findLowest(key, nzeros, start) {
   }
 }
 let key = 'iwrupvqb';
-const p1 = findLowest(key, 5, 0);
+const p1 = findLowest(key, 5, 1);
 const p2 = findLowest(key, 6, p1);
 
 console.log(p1, p2);
