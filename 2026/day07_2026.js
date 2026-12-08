@@ -1,37 +1,43 @@
-const defs = new Map();
-const add = (n, d) => (defs.get(n) ?? defs.set(n, []).get(n)).push(d);
+const sub = new Map(); // solved var -> { c: Map(freeVar -> coef), k: [x, y] }
+const expr = n => sub.get(n) ?? { c: new Map([[n, 1]]), k: [0, 0] };
+
+function addScaled(acc, e, s) {
+  for (const [v, c] of e.c) {
+    const n = (acc.c.get(v) ?? 0) + s * c;
+    Math.abs(n) < 1e-9 ? acc.c.delete(v) : acc.c.set(v, n);
+  }
+  acc.k[0] += s * e.k[0];
+  acc.k[1] += s * e.k[1];
+}
+
+// Adds the equation: sum(coef * var) + k = 0
+function addEq(terms, k) {
+  const acc = { c: new Map(), k: [...k] };
+  for (const [n, s] of terms) addScaled(acc, expr(n), s);
+  let pivot, p = 0;
+  for (const [v, c] of acc.c) if (Math.abs(c) > Math.abs(p)) { pivot = v; p = c; }
+  if (pivot === undefined) return; // redundant rule
+  const e = { c: new Map(), k: [-acc.k[0] / p, -acc.k[1] / p] };
+  for (const [v, c] of acc.c) if (v !== pivot) e.c.set(v, -c / p);
+  for (const ex of sub.values()) {
+    const c = ex.c.get(pivot);
+    if (c !== undefined) { ex.c.delete(pivot); addScaled(ex, e, c); }
+  }
+  sub.set(pivot, e);
+}
 
 for (const line of input.trim().split('\n')) {
   let m;
   if ((m = line.match(/^(\w+) is at (-?\d+),(-?\d+)$/)))
-    add(m[1], { t: 'at', x: +m[2], y: +m[3] });
+    addEq([[m[1], 1]], [-m[2], -m[3]]);
   else if ((m = line.match(/^(\w+) is ([+-]\d+),([+-]\d+) from (\w+)$/)))
-    add(m[1], { t: 'from', dx: +m[2], dy: +m[3], ref: m[4] });
+    addEq([[m[1], 1], [m[4], -1]], [-m[2], -m[3]]);
   else if ((m = line.match(/^(\w+) is between (\w+) and (\w+)$/)))
-    add(m[1], { t: 'mid', a: m[2], b: m[3] });
+    addEq([[m[1], 2], [m[2], -1], [m[3], -1]], [0, 0]);
 }
 
-const memo = new Map(), visiting = new Set();
-
-function resolve(name) {
-  if (memo.has(name)) return memo.get(name);
-  if (visiting.has(name) || !defs.has(name)) return null;
-  visiting.add(name);
-  let res = null;
-  for (const d of defs.get(name)) {
-    if (d.t === 'at') res = [d.x, d.y];
-    else if (d.t === 'from') {
-      const r = resolve(d.ref);
-      if (r) res = [r[0] + d.dx, r[1] + d.dy];
-    } else {
-      const a = resolve(d.a), b = resolve(d.b);
-      if (a && b) res = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    }
-    if (res) break;
-  }
-  visiting.delete(name);
-  if (res) memo.set(name, res);
-  return res;
-}
-
-console.log(resolve('SHOVEL').join(','));
+const solve = n => {
+  const e = expr(n);
+  return e.c.size ? 'undetermined' : e.k.map(Math.round).join(',');
+};
+console.log(solve('SHOVEL'), solve('X'));
