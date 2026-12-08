@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const input = fs.readFileSync('./2026/input.txt', 'utf8')
+const input = fs.readFileSync('input.txt', 'utf8')
    .trim().split(/\r?\n/);
 
 
